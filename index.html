@@ -361,7 +361,7 @@ for(let i=0;i<150;i++)ps.push({x:Math.random()*cfv.width,y:-Math.random()*cfv.he
 ps.forEach(p=>{p.x+=p.vx+Math.sin(p.y/35);p.y+=p.vy;p.a+=p.va;if(p.y>cfv.height+10&&now<end-1500){p.y=-10;p.x=Math.random()*cfv.width}g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});
 requestAnimationFrame(f)})()}
 const _showFin=showFin;
-showFin=function(){_showFin();confetti()};
+showFin=function(){_showFin();toast("🎉 ถึงเส้นชัย!");try{confetti()}catch(e){toast("confetti error: "+e.message)}};
 $('fin').style.background='#0002';
 toWait=function(){if(state!=="done")return;clearTimeout(showFin.t);$('fin').style.display='none';state="wait";P.x=FIN+40;P.y=GY-PH;P.vx=P.vy=0;P.on=true;if(keyOn)showKey();send(true)};
 const _step=step;
