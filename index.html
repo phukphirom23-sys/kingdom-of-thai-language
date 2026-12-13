@@ -337,4 +337,21 @@ if(ac===6){g.strokeStyle="#333";g.lineWidth=.8;[-1,1].forEach(d=>{g.beginPath();
 if(ac===7){El("#f77f00",m-fc*11,y+23,6,2.8,-fc*.6);El("#fff",m-fc*14.5,y+20.5,2.2,2.2)}
 g.restore()};
 $('cust').textContent="";row("สีผิว","sk",SK,1);row("ทรงผม","hr",HS);row("สีผม","hc",HC,1);row("ชุด","ot",OT);row("สีชุด","oc",COLS,1);row("หมวก / เครื่องประดับ","ht",HT);row("ของใส่หน้า / คอ","ac",ACC);pvDraw();
+let NB=null;
+function drumN(t,d,f,v,ty){if(!NB){NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();fl.type=ty;fl.frequency.value=f;s.buffer=NB;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+d)}
+function drumK(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.16)}
+const SM=[72,76,79,76,72,76,79,0,71,74,79,74,71,74,79,0,69,72,76,72,69,72,76,0,77,76,74,72,69,72,74,0,77,77,81,77,74,77,81,0,76,79,84,79,76,79,84,0,74,79,83,79,74,79,83,0,79,81,83,84,83,81,79,0];
+const SB=[48,43,45,41,41,48,43,43];
+const SC=[[60,64,67],[59,62,67],[57,60,64],[57,60,65],[57,60,65],[60,64,67],[59,62,67],[59,62,67]];
+music=function(){if(mI||!mOn)return;try{AC=AC||new AudioContext();AC.resume&&AC.resume()}catch(e){return}
+mT=AC.currentTime+.1;mS=0;
+mI=setInterval(()=>{try{while(mT<AC.currentTime+.6){const s=mS%8,bar=(mS>>3)%8,d=.2,n=SM[mS%64],r=SB[bar];
+if(n){tone(fq(n),mT,d*.9,"square",.03);tone(fq(n),mT,d*.9,"triangle",.05)}
+if(s%4===0)tone(fq(r),mT,d*1.8,"triangle",.12);
+if(s%4===2)tone(fq(r+7),mT,d*1.4,"triangle",.09);
+if(s===3||s===7)SC[bar].forEach(c=>tone(fq(c),mT,d*.6,"square",.015));
+if(s===0||s===4)drumK(mT);
+if(s===2||s===6)drumN(mT,.09,1800,.07,"bandpass");
+drumN(mT,.03,8000,.025,"highpass");
+mT+=d;mS++}}catch(e){}},200)};
 </script></body></html>
