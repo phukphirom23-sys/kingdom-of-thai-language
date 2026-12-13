@@ -290,4 +290,8 @@ function draw(){const cam=Math.min(Math.max(P.x-VW*.35,0),W-VW);cx.setTransform(
 let last=performance.now();
 (function loop(now){const k=Math.min((now-last)/16.67,2.5);last=now;if(state==="count"&&Date.now()>=t0){state="play";nextM=Date.now()+3000;toast("ออกวิ่ง! เก็บเหรียญให้ครบ 5 เหรียญ เพื่อหยอดเปิดประตูตอบคำถาม")}if(state==="play"||state==="wait")step(k);send();draw();requestAnimationFrame(loop)})(last);
 setInterval(hudUpdate,300);
+LD.splice(0,16,76,79,81,79,76,74,72,0,74,76,79,76,74,72,69,0);
+BD.splice(0,8,48,48,45,45,43,43,48,48);
+LN.splice(0,16,69,72,76,72,74,72,69,0,67,69,72,69,67,64,69,0);
+BN.splice(0,8,45,45,41,41,43,43,45,45);
 </script></body></html>
