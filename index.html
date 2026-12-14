@@ -366,4 +366,39 @@ $('fin').style.background='#0002';
 toWait=function(){if(state!=="done")return;clearTimeout(showFin.t);$('fin').style.display='none';state="wait";P.x=FIN+40;P.y=GY-PH;P.vx=P.vy=0;P.on=true;if(keyOn)showKey();send(true)};
 const _step=step;
 step=function(k){if(state==="wait"&&P.f){const ax=keys.r-keys.l;if(ax)P.face=ax>0?1:-1;P.vx=ax*3;P.x=Math.min(Math.max(P.x+P.vx*k,FIN-260),FIN+150);P.y=GY-PH;P.vy=0;P.on=true;return}_step(k)};
+let spec=false,specId=null;const sf=new Set();
+const spb=document.createElement('button');spb.className='go';spb.style.cssText='display:none;width:100%;margin:8px 0 0';spb.textContent='👁 ดูผู้เล่นอย่างเดียว (ไม่เล่นเอง)';$('rs').after(spb);
+const spc=document.createElement('button');spc.className='go';spc.style.cssText='display:none;width:100%';spc.textContent='กลับไปดูเกม';$('start').after(spc);
+const spP=document.createElement('div');spP.style.cssText='position:absolute;bottom:8px;left:50%;transform:translateX(-50%);background:#000b;border-radius:12px;padding:8px;text-align:center;font-size:13px;z-index:4;display:none;width:min(94%,440px);box-sizing:border-box';
+spP.innerHTML='<div id="spi" style="margin-bottom:6px"></div><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><button class="itb" id="spl" style="margin:0;color:#fff;border-color:#fff6">◀</button><b id="spn" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button class="itb" id="spr" style="margin:0;color:#fff;border-color:#fff6">▶</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"><button class="go" id="sps" style="margin:0;padding:8px 12px;font-size:13px">▶ เริ่มเกม</button><button class="go" id="spk" style="margin:0;padding:8px 12px;font-size:13px">เฉลย</button><button class="go" id="spt" style="margin:0;padding:8px 12px;font-size:13px">สถิติ</button><button class="go" id="spx" style="margin:0;padding:8px 12px;font-size:13px">รอบใหม่</button><button class="itb" id="spq" style="margin:0;color:#fff;border-color:#fff6">📱 รหัสห้อง</button></div>';
+$('wrap').appendChild(spP);
+function cyc(d){const ids=[...others.keys()];if(!ids.length)return;specId=ids[(Math.max(0,ids.indexOf(specId))+d+ids.length)%ids.length]}
+function statsSpec(){$('kh').textContent="สถิติข้อที่ผู้เล่นตอบผิด";const c=$('kc');c.textContent="";const rows=[...others.values()].map(p=>String(p.presence.w||"")),n=rows.length;
+const r=Q.map((d,i)=>{let t=0,m=0;rows.forEach(w=>{const v=+w[i]||0;t+=v;if(v>0)m++});return{i,t,m}}).sort((a,b)=>b.t-a.t),mx=Math.max(1,r[0].t);
+r.forEach((x,k)=>{const e=document.createElement('div');e.style.cssText='margin:8px 0';const tag=k===0&&x.t>0?" ← ผิดมากสุด":k===r.length-1?" ← ผิดน้อยสุด":"";e.textContent=`ข้อ ${x.i+1}: ผิดรวม ${x.t} ครั้ง • ${x.m}/${n} คนเคยพลาด${tag}`;const b=document.createElement('div');b.style.cssText=`height:8px;border-radius:4px;background:var(--acc);width:${x.t/mx*100}%;margin-top:3px`;e.appendChild(b);c.appendChild(e)});$('ky').style.display='flex'}
+function enterSpec(){spec=true;state="lobby";
+['cust','rs','start','lv'].forEach(i=>$(i).style.display='none');$('pv').parentNode.style.display='none';spb.style.display='none';spc.style.display='';
+$('lobby').style.display='none';$('ctl').style.display='none';$('lb').style.cssText+=';max-height:60%;overflow:auto;max-width:55%';spP.style.display='block';rs();
+room.on("atk",m=>{const d=m.data,it=d&&ITEMS[d.i|0],t=d&&others.get(d.to);if(it&&it[4]&&t)news(`${it[0]} ${String(d.n).slice(0,14)} ใช้${it[1]}ใส่ ${String(t.presence.n).slice(0,14)}`)})}
+spb.onclick=enterSpec;spc.onclick=()=>{$('lobby').style.display='none'};
+$('spl').onclick=()=>cyc(-1);$('spr').onclick=()=>cyc(1);
+$('sps').onclick=()=>$('gb').onclick();
+$('spk').onclick=()=>{$('kbtn').onclick();[...$('kc').children].forEach(e=>e.textContent=e.textContent.replace(/\nคุณตอบผิด.*$/,""))};
+$('spt').onclick=statsSpec;
+$('spx').onclick=()=>{raceT=0;lastGo=0;if(room)room.emit("reset",{}).catch(()=>{})};
+$('spq').onclick=()=>{$('lobby').style.display='flex'};
+const _draw=draw;
+draw=function(){if(spec){const o=others.get(specId);if(o){const r=o.presence;P.x+=((+r.x||0)-P.x)*.25;P.y=+r.y||0;P.g=+r.g||0;P.co=+r.co||0;P.face=+r.fc<0?-1:1}else{P.x+=(60-P.x)*.1;P.g=0}}_draw()};
+setInterval(()=>{if(!spec){spb.style.display=(host&&room&&state==="lobby")?'':'none';return}
+const b=board(),lb=$('lb'),now=Date.now();if(!others.has(specId))specId=[...others.keys()][0]||null;
+lb.textContent="";
+b.forEach((r,i)=>{if(r.f&&!sf.has(r.id)){sf.add(r.id);toast("🏁 "+r.n+" ถึงเส้นชัย!")}else if(!r.f)sf.delete(r.id);
+const d=document.createElement('div');d.style.cursor='pointer';if(r.id===specId)d.className='me';d.textContent=`${r.id===specId?"👁 ":""}${i+1}. ${r.f?"🏁 ":""}${r.n}${r.f&&raceT?" "+fmt(r.f-raceT):" · ด่าน "+Math.min(5,(r.g>>1)+1)}`;d.onclick=()=>{specId=r.id};lb.appendChild(d)});
+const o=others.get(specId);
+$('tm').textContent=raceT&&now>raceT?fmt(now-raceT):"0:00";$('pc').textContent=b.length;$('rk').textContent=specId?`${b.findIndex(r=>r.id===specId)+1}/${b.length}`:"-";
+$('st').textContent="👁 กำลังดู";$('spn').textContent=o?o.presence.n:"ยังไม่มีผู้เล่น";
+$('spi').textContent=`ห้อง ${rcode} • ผู้เล่น ${b.length} คน`;$('sps').disabled=!!raceT},300);
+const stl=document.createElement('style');stl.textContent='.opt,.go,.itb,.sw{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}#quiz{z-index:20}.opt{min-height:44px}';document.head.appendChild(stl);
+$('quiz').addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('.opt,#nx');if(b&&!b.disabled)b.click()});
+const _dq=draw;draw=function(){if(state==="quiz")return;_dq()};
 </script></body></html>
