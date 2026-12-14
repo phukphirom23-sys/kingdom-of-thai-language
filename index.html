@@ -401,4 +401,10 @@ $('spi').textContent=`ห้อง ${rcode} • ผู้เล่น ${b.length
 const stl=document.createElement('style');stl.textContent='.opt,.go,.itb,.sw{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}#quiz{z-index:20}.opt{min-height:44px}';document.head.appendChild(stl);
 $('quiz').addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('.opt,#nx');if(b&&!b.disabled)b.click()});
 const _dq=draw;draw=function(){if(state==="quiz")return;_dq()};
+const wb2=document.createElement('div');wb2.style.cssText='position:absolute;top:34px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;border-radius:16px;padding:3px 12px;font-size:12px;z-index:4;display:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis';$('wrap').appendChild(wb2);
+let lastSp="";
+setInterval(()=>{if(!room)return;
+if(typeof spec!=="undefined"&&spec){const o=others.get(specId),nm=o?String(o.presence.n).slice(0,14):"";if(nm!==lastSp){lastSp=nm;room.presence({sp:nm||null})}wb2.style.display='none';return}
+const h=room.peers().find(p=>!p.isMe&&p.presence&&p.presence.sp);
+if(h){wb2.style.display='block';wb2.textContent=h.presence.sp===P.n?"👁 Host กำลังดูคุณอยู่!":"👁 Host กำลังดู "+h.presence.sp}else wb2.style.display='none'},400);
 </script></body></html>
